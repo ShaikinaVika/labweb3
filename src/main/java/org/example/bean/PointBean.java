@@ -27,20 +27,31 @@ public class PointBean implements Serializable {
         PointResult pointResult = new PointResult(x, y, r, result);
         pointService.saveResult(pointResult);
         System.out.println("Result: " + result + ", saved to DB");
-        getResults();
+        getResults(); // Обновляем список результатов
     }
 
     // Метод для обработки клика по графику
     public void handleGraphClick() {
+        if (clickX == null || clickY == null) {
+            return;
+        }
+
         // Преобразуем координаты клика в системные координаты
-        // Предполагаем, что график 300x300 пикселей, центр в (150,150)
-        // Масштаб: 100 пикселей = 1 единица
-        double graphX = (this.clickX - 150) / 100.0 * r;
-        double graphY = (150 - this.clickY) / 100.0 * r;
+        // График 300x300 пикселей, центр в (150,150)
+        // Масштаб: 100 пикселей = R единиц
+        double graphX = (clickX - 150) / 100.0 * r;
+        double graphY = (150 - clickY) / 100.0 * r;
+
+        System.out.println("Graph click - pixel X:" + clickX + " Y:" + clickY +
+                " -> graph X:" + graphX + " Y:" + graphY);
 
         this.x = graphX;
         this.y = graphY;
         checkPoint();
+
+        // Сбрасываем координаты клика
+        this.clickX = null;
+        this.clickY = null;
     }
 
     // Поля для хранения координат клика

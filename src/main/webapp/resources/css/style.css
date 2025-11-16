@@ -258,3 +258,39 @@ body {
     fill: red;
     stroke: darkred;
 }
+
+/* Стили для точек на графике */
+.point-hit {
+    fill: #09a53d;
+    stroke: #067a2d;
+    stroke-width: 1;
+}
+
+.point-miss {
+    fill: #a50909;
+    stroke: #7a0606;
+    stroke-width: 1;
+}
+
+.point-other {
+    fill: #fde910;
+    stroke: #b3a308;
+    stroke-width: 1;
+    opacity: 0.7;
+}
+
+/* Анимация для новых точек */
+@keyframes pointAppear {
+    from {
+        opacity: 0;
+        r: 0;
+    }
+    to {
+        opacity: 1;
+        r: 3;
+    }
+}
+
+.point-hit, .point-miss, .point-other {
+    animation: pointAppear 0.3s ease-out;
+}
