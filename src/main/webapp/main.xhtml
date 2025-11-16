@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
-      xmlns:f="http://xmlns.jcp.org/jsf/core"
-      xmlns:p="http://primefaces.org/ui">
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
 <h:head>
     <title>Проверка точки в области</title>
     <h:outputStylesheet name="css/style.css"/>
@@ -19,7 +18,7 @@
                 <h:form id="pointForm">
                     <div class="form-group">
                         <h:outputLabel for="x" value="Координата X:"/>
-                        <p:selectOneMenu id="x" value="#{pointBean.x}" required="true">
+                        <h:selectOneMenu id="x" value="#{pointBean.x}" required="true">
                             <f:selectItem itemValue="-2" itemLabel="-2"/>
                             <f:selectItem itemValue="-1.5" itemLabel="-1.5"/>
                             <f:selectItem itemValue="-1" itemLabel="-1"/>
@@ -29,76 +28,82 @@
                             <f:selectItem itemValue="1" itemLabel="1"/>
                             <f:selectItem itemValue="1.5" itemLabel="1.5"/>
                             <f:selectItem itemValue="2" itemLabel="2"/>
-                        </p:selectOneMenu>
+                        </h:selectOneMenu>
                     </div>
 
                     <div class="form-group">
                         <h:outputLabel for="y" value="Координата Y:"/>
-                        <p:inputText id="y" value="#{pointBean.y}" required="true"
-                                     validatorMessage="Y должен быть в диапазоне [-3, 3]">
+                        <h:inputText id="y" value="#{pointBean.y}" required="true">
                             <f:validateDoubleRange minimum="-3" maximum="3"/>
-                        </p:inputText>
+                        </h:inputText>
+                        <h:message for="y" style="color: red"/>
                     </div>
 
                     <div class="form-group">
                         <h:outputLabel for="r" value="Радиус R:"/>
-                        <p:selectOneMenu id="r" value="#{pointBean.r}" required="true">
+                        <h:selectOneMenu id="r" value="#{pointBean.r}" required="true">
                             <f:selectItem itemValue="1" itemLabel="1"/>
                             <f:selectItem itemValue="1.5" itemLabel="1.5"/>
                             <f:selectItem itemValue="2" itemLabel="2"/>
                             <f:selectItem itemValue="2.5" itemLabel="2.5"/>
                             <f:selectItem itemValue="3" itemLabel="3"/>
-                        </p:selectOneMenu>
+                        </h:selectOneMenu>
                     </div>
 
                     <div class="form-actions">
-                        <p:commandButton value="Проверить" action="#{pointBean.checkPoint}"
-                                         update="resultsTable,graph" styleClass="btn"/>
+                        <h:commandButton value="Проверить" action="#{pointBean.checkPoint}" styleClass="btn">
+                            <f:ajax execute="@form" render=":resultsTable :messages"/>
+                        </h:commandButton>
                     </div>
                 </h:form>
             </div>
 
             <div class="graph-section">
                 <h3>График области</h3>
-                <h:form id="graphForm">
-                    <p:graphicImage value="/resources/images/graph.svg" width="300" height="300"
-                                    style="border: 1px solid #ccc; cursor: crosshair;">
-                        <p:ajax event="click" listener="#{pointBean.handleCanvasClick}"
-                                update="resultsTable"/>
-                    </p:graphicImage>
-                </h:form>
+                <!-- Временная заглушка вместо графика -->
+                <div style="width: 300px; height: 300px; border: 1px solid #ccc; background: #f9f9f9; display: flex; align-items: center; justify-content: center;">
+                    График будет здесь
+                </div>
             </div>
         </div>
 
         <div class="results-section">
             <h3>Результаты проверок</h3>
             <h:form id="resultsForm">
-                <p:dataTable id="resultsTable" value="#{pointBean.results}" var="result"
-                             styleClass="results-table">
-                    <p:column headerText="X">
-                        <h:outputText value="#{result.x}"/>
-                    </p:column>
-                    <p:column headerText="Y">
-                        <h:outputText value="#{result.y}"/>
-                    </p:column>
-                    <p:column headerText="R">
-                        <h:outputText value="#{result.r}"/>
-                    </p:column>
-                    <p:column headerText="Результат">
+                <h:dataTable id="resultsTable" value="#{pointBean.results}" var="result"
+                             styleClass="results-table" headerClass="results-header">
+                    <h:column>
+                        <f:facet name="header">X</f:facet>
+                        #{result.x}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Y</f:facet>
+                        #{result.y}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">R</f:facet>
+                        #{result.r}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Результат</f:facet>
                         <h:outputText value="#{result.result ? 'Попадает' : 'Не попадает'}"
                                       styleClass="#{result.result ? 'hit' : 'miss'}"/>
-                    </p:column>
-                    <p:column headerText="Время">
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Время</f:facet>
                         <h:outputText value="#{result.timestamp}">
                             <f:convertDateTime pattern="dd.MM.yyyy HH:mm:ss"/>
                         </h:outputText>
-                    </p:column>
-                </p:dataTable>
+                    </h:column>
+                </h:dataTable>
 
-                <p:commandButton value="Очистить результаты" action="#{resultsBean.clearResults}"
-                                 update="resultsTable" styleClass="btn-clear"/>
+                <h:commandButton value="Очистить результаты" action="#{resultsBean.clearResults}" styleClass="btn-clear">
+                    <f:ajax render=":resultsTable"/>
+                </h:commandButton>
             </h:form>
         </div>
+
+        <h:messages id="messages" globalOnly="true" style="color: red"/>
 
         <div class="navigation">
             <h:link outcome="index" value="Вернуться на стартовую страницу" styleClass="btn"/>

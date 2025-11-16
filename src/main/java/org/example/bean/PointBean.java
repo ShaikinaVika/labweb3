@@ -3,8 +3,8 @@ package org.example.bean;
 import org.example.entity.PointResult;
 import org.example.service.PointService;
 import org.example.util.AreaChecker;
+import jakarta.ejb.EJB;
 import jakarta.enterprise.context.SessionScoped;
-import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.io.Serializable;
 import java.util.List;
@@ -18,27 +18,21 @@ public class PointBean implements Serializable {
     private Double y = 0.0;
     private Double r = 1.0;
 
-    @Inject
+    @EJB
     private PointService pointService;
 
     public void checkPoint() {
+        System.out.println("Checking point: x=" + x + ", y=" + y + ", r=" + r);
         boolean result = AreaChecker.checkPoint(x, y, r);
         PointResult pointResult = new PointResult(x, y, r, result);
         pointService.saveResult(pointResult);
-    }
-
-    public void handleCanvasClick(double clickX, double clickY) {
-        // Преобразование координат клика в системные координаты
-        double scaledX = (clickX - 150) / 100 * r;
-        double scaledY = (150 - clickY) / 100 * r;
-
-        this.x = scaledX;
-        this.y = scaledY;
-        checkPoint();
+        System.out.println("Result: " + result + ", saved to DB");
     }
 
     public List<PointResult> getResults() {
-        return pointService.getAllResults();
+        List<PointResult> results = pointService.getAllResults();
+        System.out.println("Retrieved " + results.size() + " results from DB");
+        return results;
     }
 
     // Геттеры и сеттеры

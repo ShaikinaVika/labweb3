@@ -1,19 +1,20 @@
 package org.example.service;
 
-import jakarta.enterprise.context.ApplicationScoped;
 import org.example.entity.PointResult;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import jakarta.transaction.Transactional;
+import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import java.util.List;
 
-@ApplicationScoped
-@Transactional
+@Stateless
 public class PointService {
 
     @PersistenceContext
     private EntityManager entityManager;
 
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void saveResult(PointResult result) {
         entityManager.persist(result);
     }
@@ -23,6 +24,7 @@ public class PointService {
                 .getResultList();
     }
 
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void clearResults() {
         entityManager.createQuery("DELETE FROM PointResult").executeUpdate();
     }
