@@ -13,23 +13,30 @@ function drawPoint(x, y, r, result) {
 
     const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
 
-    // Масштабирование координат
+    // Правильное масштабирование координат и размера
     const scale = 100 / currentR;
     const scaledX = x * scale + 150;
     const scaledY = -y * scale + 150;
 
+    // Масштабируем размер точки в зависимости от R
+    const pointSize = Math.max(2, 3 * (currentR / 3)); // Минимальный размер 2, масштабируем от R=3
+
     circle.setAttribute("cx", scaledX);
     circle.setAttribute("cy", scaledY);
-    circle.setAttribute("r", "3");
+    circle.setAttribute("r", pointSize.toString());
 
-    // Цвет в зависимости от результата
+    // Устанавливаем все атрибуты сразу
     if (result) {
-        circle.setAttribute("fill", "#09a53d"); // Зеленый для попадания
+        circle.setAttribute("fill", "#09a53d");
         circle.setAttribute("class", "point-hit");
     } else {
-        circle.setAttribute("fill", "#a50909"); // Красный для непопадания
+        circle.setAttribute("fill", "#a50909");
         circle.setAttribute("class", "point-miss");
     }
+
+    // Добавляем стиль для предотвращения анимации
+    circle.style.transition = "none";
+    circle.style.animation = "none";
 
     pointsContainer.appendChild(circle);
 }
@@ -42,7 +49,10 @@ function redrawAllPoints() {
         console.error("pointsContainer not found");
         return;
     }
-    pointsContainer.innerHTML = '';
+
+    // Используем временный контейнер для предотвращения мигания
+    const tempContainer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    tempContainer.id = "tempPointsContainer";
 
     // Получаем все строки таблицы
     const table = document.querySelector('.results-table tbody');
@@ -54,6 +64,7 @@ function redrawAllPoints() {
     const rows = table.rows;
     console.log(`Found ${rows.length} rows in table`);
 
+    // Сначала создаем все точки во временном контейнере
     for (let i = 0; i < rows.length; i++) {
         const cells = rows[i].cells;
 
@@ -74,7 +85,31 @@ function redrawAllPoints() {
 
         // Рисуем точку, если данные валидны
         if (!isNaN(x) && !isNaN(y) && !isNaN(r)) {
-            drawPoint(x, y, r, result);
+            // Создаем точку напрямую в основном контейнере
+            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+
+            const scale = 100 / currentR;
+            const scaledX = x * scale + 150;
+            const scaledY = -y * scale + 150;
+            const pointSize = Math.max(2, 3 * (currentR / 3));
+
+            circle.setAttribute("cx", scaledX.toString());
+            circle.setAttribute("cy", scaledY.toString());
+            circle.setAttribute("r", pointSize.toString());
+
+            if (result) {
+                circle.setAttribute("fill", "#09a53d");
+                circle.setAttribute("class", "point-hit");
+            } else {
+                circle.setAttribute("fill", "#a50909");
+                circle.setAttribute("class", "point-miss");
+            }
+
+            // Отключаем любые переходы и анимации
+            circle.style.transition = "none";
+            circle.style.animation = "none";
+
+            pointsContainer.appendChild(circle);
         }
     }
 }
@@ -197,9 +232,28 @@ function setupAjaxHandler() {
     }
 }
 
+// Добавляем CSS для предотвращения анимаций
+function addPreventionStyles() {
+    const style = document.createElement('style');
+    style.textContent = `
+        .point-hit, .point-miss {
+            transition: none !important;
+            animation: none !important;
+        }
+        #pointsContainer circle {
+            transition: none !important;
+            animation: none !important;
+        }
+    `;
+    document.head.appendChild(style);
+}
+
 // Инициализация при загрузке страницы
 function initGraph() {
     console.log("Initializing graph...");
+
+    // Добавляем стили для предотвращения анимаций
+    addPreventionStyles();
 
     // Даем время для полной загрузки DOM
     setTimeout(function() {
