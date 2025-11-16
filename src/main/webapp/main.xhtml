@@ -91,9 +91,7 @@
                     </h:column>
                     <h:column>
                         <f:facet name="header">Время</f:facet>
-                        <h:outputText value="#{result.timestamp}">
-                            <f:convertDateTime pattern="dd.MM.yyyy HH:mm:ss"/>
-                        </h:outputText>
+                        #{result.formattedTimestamp}
                     </h:column>
                 </h:dataTable>
 

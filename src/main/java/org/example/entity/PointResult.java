@@ -3,10 +3,12 @@ package org.example.entity;
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 @Entity
 @Table(name = "point_results")
-@NamedQuery(name = "PointResult.findAll", query = "SELECT p FROM PointResult p ORDER BY p.timestamp DESC")
+@NamedQuery(name = "PointResult.findAll",
+        query = "SELECT p FROM PointResult p ORDER BY p.timestamp DESC")
 public class PointResult implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -29,7 +31,10 @@ public class PointResult implements Serializable {
     @Column(name = "timestamp", nullable = false)
     private LocalDateTime timestamp;
 
-    // Конструкторы
+    // Добавьте это поле для отображения
+    @Transient
+    private String formattedTimestamp;
+
     public PointResult() {}
 
     public PointResult(Double x, Double y, Double r, Boolean result) {
@@ -38,6 +43,12 @@ public class PointResult implements Serializable {
         this.r = r;
         this.result = result;
         this.timestamp = LocalDateTime.now();
+        this.formattedTimestamp = formatTimestamp();
+    }
+
+    private String formatTimestamp() {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
+        return timestamp.format(formatter);
     }
 
     // Геттеры и сеттеры
@@ -57,5 +68,15 @@ public class PointResult implements Serializable {
     public void setResult(Boolean result) { this.result = result; }
 
     public LocalDateTime getTimestamp() { return timestamp; }
-    public void setTimestamp(LocalDateTime timestamp) { this.timestamp = timestamp; }
+    public void setTimestamp(LocalDateTime timestamp) {
+        this.timestamp = timestamp;
+        this.formattedTimestamp = formatTimestamp();
+    }
+
+    public String getFormattedTimestamp() {
+        if (formattedTimestamp == null && timestamp != null) {
+            return formatTimestamp();
+        }
+        return formattedTimestamp;
+    }
 }
