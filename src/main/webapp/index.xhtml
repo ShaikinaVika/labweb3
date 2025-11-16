@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Точка в области - Стартовая страница</title>
+    <h:outputStylesheet name="css/style.css"/>
+</h:head>
+<h:body>
+    <div class="container">
+        <div class="header">
+            <h1>Лабораторная работа №2</h1>
+            <h2>#{startPageBean.studentInfo}</h2>
+        </div>
+
+        <div class="content">
+            <div class="clock">
+                <h3>Текущее время:</h3>
+                <p id="current-time">#{startPageBean.currentTime}</p>
+            </div>
+
+            <div class="navigation">
+                <h:link outcome="main" value="Перейти к приложению" styleClass="btn"/>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const options = {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('current-time').textContent =
+                now.toLocaleDateString('ru-RU', options).replace(',', '');
+        }
+
+        setInterval(updateClock, 10000);
+    </script>
+</h:body>
+</html>
