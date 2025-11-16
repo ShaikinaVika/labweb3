@@ -52,7 +52,7 @@
 
                     <div class="form-actions">
                         <h:commandButton value="Проверить" action="#{pointBean.checkPoint}" styleClass="btn">
-                            <f:ajax execute="@form" render=":resultsTable :messages"/>
+                            <f:ajax execute="@form" render=":resultsForm:resultsTable :messages"/>
                         </h:commandButton>
                     </div>
                 </h:form>
@@ -96,7 +96,7 @@
                 </h:dataTable>
 
                 <h:commandButton value="Очистить результаты" action="#{resultsBean.clearResults}" styleClass="btn-clear">
-                    <f:ajax render=":resultsTable"/>
+                    <f:ajax execute="@this" render=":resultsForm:resultsTable"/>
                 </h:commandButton>
             </h:form>
         </div>

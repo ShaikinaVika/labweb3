@@ -27,6 +27,10 @@ public class PointBean implements Serializable {
         PointResult pointResult = new PointResult(x, y, r, result);
         pointService.saveResult(pointResult);
         System.out.println("Result: " + result + ", saved to DB");
+
+        // Принудительно обновляем список результатов
+        // Это нужно для корректного отображения в AJAX
+        getResults();
     }
 
     public List<PointResult> getResults() {
