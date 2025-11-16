@@ -14,7 +14,7 @@ import java.util.List;
 public class PointBean implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    private Double x = 0.0;
+    private Double x = -4.0;
     private Double y = 0.0;
     private Double r = 1.0;
 
@@ -27,11 +27,31 @@ public class PointBean implements Serializable {
         PointResult pointResult = new PointResult(x, y, r, result);
         pointService.saveResult(pointResult);
         System.out.println("Result: " + result + ", saved to DB");
-
-        // Принудительно обновляем список результатов
-        // Это нужно для корректного отображения в AJAX
         getResults();
     }
+
+    // Метод для обработки клика по графику
+    public void handleGraphClick() {
+        // Преобразуем координаты клика в системные координаты
+        // Предполагаем, что график 300x300 пикселей, центр в (150,150)
+        // Масштаб: 100 пикселей = 1 единица
+        double graphX = (this.clickX - 150) / 100.0 * r;
+        double graphY = (150 - this.clickY) / 100.0 * r;
+
+        this.x = graphX;
+        this.y = graphY;
+        checkPoint();
+    }
+
+    // Поля для хранения координат клика
+    private Double clickX;
+    private Double clickY;
+
+    public Double getClickX() { return clickX; }
+    public void setClickX(Double clickX) { this.clickX = clickX; }
+
+    public Double getClickY() { return clickY; }
+    public void setClickY(Double clickY) { this.clickY = clickY; }
 
     public List<PointResult> getResults() {
         List<PointResult> results = pointService.getAllResults();

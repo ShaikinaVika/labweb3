@@ -27,6 +27,6 @@ public class StartPageBean implements Serializable {
     }
 
     public String getStudentInfo() {
-        return "Иванов Иван Иванович, Группа: P3212, Вариант: 1414";
+        return "Шайкина Виктория Евгеньевна, Группа: P3216, Вариант: 321611";
     }
 }

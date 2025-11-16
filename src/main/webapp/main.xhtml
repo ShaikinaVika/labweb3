@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
-      xmlns:f="http://xmlns.jcp.org/jsf/core">
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
 <h:head>
     <title>Проверка точки в области</title>
     <h:outputStylesheet name="css/style.css"/>
@@ -9,7 +10,7 @@
 <h:body>
     <div class="container">
         <div class="header">
-            <h1>Проверка попадания точки в область</h1>
+            <h1>Проверка попадания точки в области</h1>
             <h2>#{startPageBean.studentInfo}</h2>
         </div>
 
@@ -18,22 +19,25 @@
                 <h:form id="pointForm">
                     <div class="form-group">
                         <h:outputLabel for="x" value="Координата X:"/>
-                        <h:selectOneMenu id="x" value="#{pointBean.x}" required="true">
-                            <f:selectItem itemValue="-2" itemLabel="-2"/>
-                            <f:selectItem itemValue="-1.5" itemLabel="-1.5"/>
-                            <f:selectItem itemValue="-1" itemLabel="-1"/>
-                            <f:selectItem itemValue="-0.5" itemLabel="-0.5"/>
-                            <f:selectItem itemValue="0" itemLabel="0"/>
-                            <f:selectItem itemValue="0.5" itemLabel="0.5"/>
-                            <f:selectItem itemValue="1" itemLabel="1"/>
-                            <f:selectItem itemValue="1.5" itemLabel="1.5"/>
-                            <f:selectItem itemValue="2" itemLabel="2"/>
-                        </h:selectOneMenu>
+                        <div class="radio-container">
+                            <h:selectOneRadio id="x" value="#{pointBean.x}" required="true">
+                                <f:selectItem itemValue="-4" itemLabel="-4"/>
+                                <f:selectItem itemValue="-3" itemLabel="-3"/>
+                                <f:selectItem itemValue="-2" itemLabel="-2"/>
+                                <f:selectItem itemValue="-1" itemLabel="-1"/>
+                                <f:selectItem itemValue="0" itemLabel="0"/>
+                                <f:selectItem itemValue="1" itemLabel="1"/>
+                                <f:selectItem itemValue="2" itemLabel="2"/>
+                                <f:selectItem itemValue="3" itemLabel="3"/>
+                                <f:selectItem itemValue="4" itemLabel="4"/>
+                            </h:selectOneRadio>
+                        </div>
                     </div>
 
                     <div class="form-group">
                         <h:outputLabel for="y" value="Координата Y:"/>
-                        <h:inputText id="y" value="#{pointBean.y}" required="true">
+                        <h:inputText id="y" value="#{pointBean.y}" required="true"
+                                     validatorMessage="Y должен быть в диапазоне [-3, 3]">
                             <f:validateDoubleRange minimum="-3" maximum="3"/>
                         </h:inputText>
                         <h:message for="y" style="color: red"/>
@@ -41,13 +45,11 @@
 
                     <div class="form-group">
                         <h:outputLabel for="r" value="Радиус R:"/>
-                        <h:selectOneMenu id="r" value="#{pointBean.r}" required="true">
-                            <f:selectItem itemValue="1" itemLabel="1"/>
-                            <f:selectItem itemValue="1.5" itemLabel="1.5"/>
-                            <f:selectItem itemValue="2" itemLabel="2"/>
-                            <f:selectItem itemValue="2.5" itemLabel="2.5"/>
-                            <f:selectItem itemValue="3" itemLabel="3"/>
-                        </h:selectOneMenu>
+                        <h:inputText id="r" value="#{pointBean.r}" required="true"
+                                     validatorMessage="R должен быть положительным числом">
+                            <f:validateDoubleRange minimum="0.1" maximum="10"/>
+                        </h:inputText>
+                        <h:message for="r" style="color: red"/>
                     </div>
 
                     <div class="form-actions">
@@ -59,11 +61,91 @@
             </div>
 
             <div class="graph-section">
-                <h3>График области</h3>
-                <!-- Временная заглушка вместо графика -->
-                <div style="width: 300px; height: 300px; border: 1px solid #ccc; background: #f9f9f9; display: flex; align-items: center; justify-content: center;">
-                    График будет здесь
-                </div>
+                <h3>График области (R = #{pointBean.r})</h3>
+                <h:form id="graphForm">
+                    <div class="graph-container">
+                        <svg id="areaGraph" width="300" height="300" viewBox="0 0 300 300"
+                             xmlns="http://www.w3.org/2000/svg"
+                             style="border: 1px solid #ccc; background: white; cursor: crosshair;">
+
+                            <!-- Координатные оси -->
+                            <line x1="0" y1="150" x2="300" y2="150" stroke="black" stroke-width="2"/>
+                            <line x1="150" y1="0" x2="150" y2="300" stroke="black" stroke-width="2"/>
+
+                            <!-- Стрелки осей -->
+                            <polygon points="300,150 290,145 290,155" fill="black"/>
+                            <polygon points="150,0 145,10 155,10" fill="black"/>
+
+                            <!-- Подписи осей -->
+                            <text x="280" y="140" font-size="12">X</text>
+                            <text x="160" y="20" font-size="12">Y</text>
+
+                            <!-- Деления на осях -->
+                            <g stroke="gray" stroke-width="1">
+                                <!-- Деления по X -->
+                                <line x1="50" y1="145" x2="50" y2="155"/>
+                                <line x1="100" y1="145" x2="100" y2="155"/>
+                                <line x1="200" y1="145" x2="200" y2="155"/>
+                                <line x1="250" y1="145" x2="250" y2="155"/>
+
+                                <!-- Деления по Y -->
+                                <line x1="145" y1="50" x2="155" y2="50"/>
+                                <line x1="145" y1="100" x2="155" y2="100"/>
+                                <line x1="145" y1="200" x2="155" y2="200"/>
+                                <line x1="145" y1="250" x2="155" y2="250"/>
+                            </g>
+
+                            <!-- Подписи значений -->
+                            <text x="45" y="165" font-size="10">-R</text>
+                            <text x="95" y="165" font-size="10">-R/2</text>
+                            <text x="195" y="165" font-size="10">R/2</text>
+                            <text x="245" y="165" font-size="10">R</text>
+
+                            <text x="165" y="45" font-size="10">R</text>
+                            <text x="165" y="95" font-size="10">R/2</text>
+                            <text x="165" y="205" font-size="10">-R/2</text>
+                            <text x="165" y="255" font-size="10">-R</text>
+
+                            <!-- Область проверки -->
+                            <g fill="lightblue" fill-opacity="0.5" stroke="blue" stroke-width="1">
+                                <!-- 1-я четверть: четверть круга -->
+                                <path d="M 150,150 L 150,50 A 100,100 0 0,1 250,150 Z"/>
+
+                                <!-- 4-я четверть: треугольник -->
+                                <polygon points="150,150 250,150 150,250"/>
+
+                                <!-- 3-я четверть: прямоугольник -->
+                                <rect x="50" y="150" width="100" height="50"/>
+                            </g>
+
+                            <!-- Точки из результатов -->
+                            <g id="points">
+                                <ui:repeat value="#{pointBean.results}" var="point">
+                                    <circle cx="#{150 + (point.x / pointBean.r) * 100}"
+                                            cy="#{150 - (point.y / pointBean.r) * 100}"
+                                            r="3"
+                                            fill="#{point.result ? 'green' : 'red'}"
+                                            stroke="#{point.result ? 'darkgreen' : 'darkred'}"
+                                            stroke-width="1"/>
+                                </ui:repeat>
+                            </g>
+                        </svg>
+
+                        <!-- Скрытые поля для координат клика -->
+                        <h:inputHidden id="clickX" value="#{pointBean.clickX}"/>
+                        <h:inputHidden id="clickY" value="#{pointBean.clickY}"/>
+
+                        <!-- Кнопка для отправки координат клика -->
+                        <h:commandButton id="graphClickBtn" style="display: none;"
+                                         action="#{pointBean.handleGraphClick}">
+                            <f:ajax execute=":graphForm" render=":resultsForm:resultsTable :pointForm:x :pointForm:y"/>
+                        </h:commandButton>
+                    </div>
+                </h:form>
+
+                <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                    Кликните на графике для проверки точки
+                </p>
             </div>
         </div>
 
@@ -107,5 +189,27 @@
             <h:link outcome="index" value="Вернуться на стартовую страницу" styleClass="btn"/>
         </div>
     </div>
+
+    <script>
+        // Обработка клика по графику
+        document.getElementById('areaGraph').addEventListener('click', function(event) {
+            const rect = this.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            // Заполняем скрытые поля
+            document.getElementById('graphForm:clickX').value = x;
+            document.getElementById('graphForm:clickY').value = y;
+
+            // Нажимаем скрытую кнопку
+            document.getElementById('graphForm:graphClickBtn').click();
+        });
+
+        // Обновление графика при изменении радиуса
+        document.getElementById('pointForm:r').addEventListener('change', function() {
+            // Перезагружаем страницу для обновления графика
+            location.reload();
+        });
+    </script>
 </h:body>
 </html>
