@@ -18,7 +18,7 @@
             <div class="input-section">
                 <h:form id="pointForm">
                     <div class="form-group">
-                        <h:outputLabel for="x" value="Координата X:"/>
+                        <label class="form-label">Координата X:</label>
                         <div class="radio-container">
                             <h:selectOneRadio id="x" value="#{pointBean.x}" required="true" saveState="true">
                                 <f:selectItem itemValue="-4" itemLabel="-4"/>
@@ -46,7 +46,7 @@
                     <div class="form-group">
                         <h:outputLabel for="r" value="Радиус R:"/>
                         <h:inputText id="r" value="#{pointBean.r}" required="true"
-                                     validatorMessage="R должен быть положительным числом">
+                                     validatorMessage="R должен быть в диапазоне [1, 4]">
                             <f:validateDoubleRange minimum="1" maximum="4"/>
                         </h:inputText>
                         <h:message for="r" style="color: red"/>
@@ -129,6 +129,12 @@
             </div>
         </div>
 
+        <div class="messages-section">
+            <h:messages id="messages" globalOnly="false" styleClass="messages-container"
+                        infoClass="message-info" errorClass="message-error"
+                        warnClass="message-warn" fatalClass="message-error"/>
+        </div>
+
         <div class="results-section">
             <h3>Результаты проверок</h3>
             <h:form id="resultsForm">
@@ -162,8 +168,6 @@
                 </h:commandButton>
             </h:form>
         </div>
-
-        <h:messages id="messages" globalOnly="true" style="color: red"/>
 
         <div class="navigation">
             <h:link outcome="index" value="Вернуться на стартовую страницу" styleClass="btn"/>

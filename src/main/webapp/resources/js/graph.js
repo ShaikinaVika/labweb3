@@ -97,8 +97,7 @@ function transformSvgToPlane(svgX, svgY) {
     const planeY = (150 - svgY) / scale;
     return { x: planeX, y: planeY };
 }
-
-// Обработчик клика по графику
+// В функции setupGraphClickHandler добавьте проверку валидности
 function setupGraphClickHandler() {
     const graph = document.getElementById('areaGraph');
     if (!graph) {
@@ -110,6 +109,12 @@ function setupGraphClickHandler() {
         const rect = this.getBoundingClientRect();
         const x = event.clientX - rect.left;
         const y = event.clientY - rect.top;
+
+        // Проверяем, что R установлен
+        if (isNaN(currentR) || currentR <= 0) {
+            alert("Пожалуйста, установите корректное значение R перед кликом на график");
+            return;
+        }
 
         const planeCoords = transformSvgToPlane(x, y);
 
@@ -144,7 +149,6 @@ function setupGraphClickHandler() {
         }
     });
 }
-
 // Обработчик изменения радиуса
 function setupRadiusChangeHandler() {
     const rInput = document.getElementById('pointForm:r');
