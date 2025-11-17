@@ -20,7 +20,7 @@
                     <div class="form-group">
                         <h:outputLabel for="x" value="Координата X:"/>
                         <div class="radio-container">
-                            <h:selectOneRadio id="x" value="#{pointBean.x}" required="true">
+                            <h:selectOneRadio id="x" value="#{pointBean.x}" required="true" saveState="true">
                                 <f:selectItem itemValue="-4" itemLabel="-4"/>
                                 <f:selectItem itemValue="-3" itemLabel="-3"/>
                                 <f:selectItem itemValue="-2" itemLabel="-2"/>
@@ -38,7 +38,7 @@
                         <h:outputLabel for="y" value="Координата Y:"/>
                         <h:inputText id="y" value="#{pointBean.y}" required="true"
                                      validatorMessage="Y должен быть в диапазоне [-3, 3]">
-                            <f:validateDoubleRange minimum="-3" maximum="3"/>
+                            <f:validateDoubleRange minimum="-5" maximum="3"/>
                         </h:inputText>
                         <h:message for="y" style="color: red"/>
                     </div>
@@ -47,7 +47,7 @@
                         <h:outputLabel for="r" value="Радиус R:"/>
                         <h:inputText id="r" value="#{pointBean.r}" required="true"
                                      validatorMessage="R должен быть положительным числом">
-                            <f:validateDoubleRange minimum="0.1" maximum="10"/>
+                            <f:validateDoubleRange minimum="1" maximum="4"/>
                         </h:inputText>
                         <h:message for="r" style="color: red"/>
                     </div>
@@ -62,7 +62,7 @@
             </div>
 
             <div class="graph-section">
-                <h3>График области (R = #{pointBean.r})</h3>
+                <h3>График области</h3>
                 <h:form id="graphForm">
                     <div class="graph-container">
                         <svg id="areaGraph" width="300" height="300" viewBox="0 0 300 300"
