@@ -54,7 +54,8 @@
 
                     <div class="form-actions">
                         <h:commandButton value="Проверить" action="#{pointBean.checkPoint}" styleClass="btn">
-                            <f:ajax execute="@form" render=":resultsForm:resultsTable :messages"/>
+                            <f:ajax execute="@form" render=":resultsForm:resultsTable :messages"
+                                    onevent="function(data) { if (data.status === 'success') redrawAllPoints(); }"/>
                         </h:commandButton>
                     </div>
                 </h:form>
@@ -112,6 +113,7 @@
                         <!-- Скрытые поля для координат клика -->
                         <h:inputHidden id="clickX" value="#{pointBean.clickX}"/>
                         <h:inputHidden id="clickY" value="#{pointBean.clickY}"/>
+                        <h:inputHidden id="clickR" value="#{pointBean.clickR}"/>
 
                         <!-- Кнопка для отправки координат клика -->
                         <h:commandButton id="graphClickBtn" style="display: none;"
@@ -155,7 +157,8 @@
                 </h:dataTable>
 
                 <h:commandButton value="Очистить результаты" action="#{resultsBean.clearResults}" styleClass="btn-clear">
-                    <f:ajax execute="@this" render=":resultsForm:resultsTable"/>
+                    <f:ajax execute="@this" render=":resultsForm:resultsTable"
+                            onevent="function(data) { if (data.status === 'success') redrawAllPoints(); }"/>
                 </h:commandButton>
             </h:form>
         </div>

@@ -4,7 +4,7 @@
 let currentR = parseFloat(document.getElementById('pointForm:r')?.value || "1.0");
 
 // Функция для отрисовки точки
-function drawPoint(x, y, r, result) {
+function drawPoint(x, y, r, result, isR) {
     const pointsContainer = document.getElementById("pointsContainer");
     if (!pointsContainer) {
         console.error("pointsContainer not found");
@@ -18,20 +18,20 @@ function drawPoint(x, y, r, result) {
     const scaledX = x * scale + 150;
     const scaledY = -y * scale + 150;
 
-    // Масштабируем размер точки в зависимости от R
-    const pointSize = Math.max(2, 3 * (currentR / 3)); // Минимальный размер 2, масштабируем от R=3
-
     circle.setAttribute("cx", scaledX);
     circle.setAttribute("cy", scaledY);
-    circle.setAttribute("r", pointSize.toString());
+    circle.setAttribute("r", "3");
 
     // Устанавливаем все атрибуты сразу
-    if (result) {
+    if (result && isR) {
         circle.setAttribute("fill", "#09a53d");
         circle.setAttribute("class", "point-hit");
-    } else {
+    } else if (!result && isR) {
         circle.setAttribute("fill", "#a50909");
         circle.setAttribute("class", "point-miss");
+    } else {
+        circle.setAttribute("fill", "#ffcf40");
+        circle.setAttribute("class", "point-notR");
     }
 
     // Добавляем стиль для предотвращения анимации
@@ -50,9 +50,8 @@ function redrawAllPoints() {
         return;
     }
 
-    // Используем временный контейнер для предотвращения мигания
-    const tempContainer = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    tempContainer.id = "tempPointsContainer";
+    const points = pointsContainer.querySelectorAll('circle');
+    points.forEach(point => point.remove());
 
     // Получаем все строки таблицы
     const table = document.querySelector('.results-table tbody');
@@ -80,36 +79,13 @@ function redrawAllPoints() {
         const y = parseFloat(yText.trim());
         const r = parseFloat(rText.trim());
         const result = resultText.trim() === 'Попадает';
+        const isR = r === currentR;
 
         console.log(`Point ${i}: x=${x}, y=${y}, r=${r}, result=${result}`);
 
         // Рисуем точку, если данные валидны
         if (!isNaN(x) && !isNaN(y) && !isNaN(r)) {
-            // Создаем точку напрямую в основном контейнере
-            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-
-            const scale = 100 / currentR;
-            const scaledX = x * scale + 150;
-            const scaledY = -y * scale + 150;
-            const pointSize = Math.max(2, 3 * (currentR / 3));
-
-            circle.setAttribute("cx", scaledX.toString());
-            circle.setAttribute("cy", scaledY.toString());
-            circle.setAttribute("r", pointSize.toString());
-
-            if (result) {
-                circle.setAttribute("fill", "#09a53d");
-                circle.setAttribute("class", "point-hit");
-            } else {
-                circle.setAttribute("fill", "#a50909");
-                circle.setAttribute("class", "point-miss");
-            }
-
-            // Отключаем любые переходы и анимации
-            circle.style.transition = "none";
-            circle.style.animation = "none";
-
-            pointsContainer.appendChild(circle);
+            drawPoint(x, y, r, result, isR);
         }
     }
 }
@@ -135,12 +111,6 @@ function setupGraphClickHandler() {
         const x = event.clientX - rect.left;
         const y = event.clientY - rect.top;
 
-        // Обновляем текущий R
-        const rInput = document.getElementById('pointForm:r');
-        if (rInput) {
-            currentR = parseFloat(rInput.value);
-        }
-
         const planeCoords = transformSvgToPlane(x, y);
 
         console.log('Клик на графике:', {
@@ -154,15 +124,18 @@ function setupGraphClickHandler() {
         // Заполняем скрытые поля
         const clickXInput = document.getElementById('graphForm:clickX');
         const clickYInput = document.getElementById('graphForm:clickY');
+        const clickRInput = document.getElementById('graphForm:clickR');
 
-        if (clickXInput && clickYInput) {
+        if (clickXInput && clickYInput && clickRInput) {
             clickXInput.value = x;
             clickYInput.value = y;
+            clickRInput.value = currentR;
 
             // Нажимаем скрытую кнопку
             const clickBtn = document.getElementById('graphForm:graphClickBtn');
             if (clickBtn) {
                 clickBtn.click();
+                setTimeout(redrawAllPoints, 100);
             } else {
                 console.error("graphClickBtn not found");
             }
@@ -225,24 +198,24 @@ function setupAjaxHandler() {
                 setTimeout(redrawAllPoints, 100);
             }
         });
-    } else {
+    } /*else {
         console.log("JSF AJAX not available, using fallback");
         // Альтернативный способ: перерисовываем точки каждые 500мс
         setInterval(redrawAllPoints, 500);
-    }
+    }*/
 }
 
 // Добавляем CSS для предотвращения анимаций
 function addPreventionStyles() {
     const style = document.createElement('style');
     style.textContent = `
-        .point-hit, .point-miss {
-            transition: none !important;
-            animation: none !important;
+        .point-hit, .point-miss, .point-notR {
+            transition: none;
+            animation: none;
         }
         #pointsContainer circle {
-            transition: none !important;
-            animation: none !important;
+            transition: none;
+            animation: none;
         }
     `;
     document.head.appendChild(style);

@@ -272,6 +272,12 @@ body {
     stroke-width: 1;
 }
 
+.point-notR {
+    fill: #ffcf40;
+    stroke: #f4a900;
+    stroke-width: 1;
+}
+
 .point-other {
     fill: #fde910;
     stroke: #b3a308;
@@ -291,6 +297,6 @@ body {
     }
 }
 
-.point-hit, .point-miss, .point-other {
+.point-hit, .point-miss, .point-other, .point-notR {
     animation: pointAppear 0.3s ease-out;
 }
