@@ -97,6 +97,7 @@ function transformSvgToPlane(svgX, svgY) {
     const planeY = (150 - svgY) / scale;
     return { x: planeX, y: planeY };
 }
+
 // В функции setupGraphClickHandler добавьте проверку валидности
 function setupGraphClickHandler() {
     const graph = document.getElementById('areaGraph');
@@ -109,12 +110,6 @@ function setupGraphClickHandler() {
         const rect = this.getBoundingClientRect();
         const x = event.clientX - rect.left;
         const y = event.clientY - rect.top;
-
-        // Проверяем, что R установлен
-        if (isNaN(currentR) || currentR <= 0) {
-            alert("Пожалуйста, установите корректное значение R перед кликом на график");
-            return;
-        }
 
         const planeCoords = transformSvgToPlane(x, y);
 
@@ -140,7 +135,7 @@ function setupGraphClickHandler() {
             const clickBtn = document.getElementById('graphForm:graphClickBtn');
             if (clickBtn) {
                 clickBtn.click();
-                setTimeout(redrawAllPoints, 100);
+                setTimeout(redrawAllPoints, 200);
             } else {
                 console.error("graphClickBtn not found");
             }
@@ -158,9 +153,11 @@ function setupRadiusChangeHandler() {
     }
 
     rInput.addEventListener('change', function() {
-        currentR = parseFloat(this.value);
-        console.log("R changed to:", currentR);
-        redrawAllPoints();
+        if (1 <= parseFloat(this.value) && parseFloat(this.value) <= 4) {
+            currentR = parseFloat(this.value);
+            console.log("R changed to:", currentR);
+            redrawAllPoints();
+        }
     });
 }
 

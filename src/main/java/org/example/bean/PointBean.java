@@ -23,9 +23,19 @@ public class PointBean implements Serializable {
     @EJB
     private PointService pointService;
 
+    private Double parseDoubleWithComma(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return Double.parseDouble(value.replace(',', '.'));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     public void checkPoint() {
         try {
-            // Валидация входных данных
             if (!validateInput()) {
                 return;
             }
@@ -35,16 +45,14 @@ public class PointBean implements Serializable {
             PointResult pointResult = new PointResult(x, y, r, result);
             pointService.saveResult(pointResult);
             System.out.println("Result: " + result + ", saved to DB");
-            getResults(); // Обновляем список результатов
+            getResults();
 
-            // Добавляем сообщение об успехе
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_INFO, "Точка проверена",
                             String.format("Точка (%.2f, %.2f) при R=%.2f - %s",
                                     x, y, r, result ? "попадает" : "не попадает")));
 
         } catch (Exception e) {
-            // Обработка непредвиденных ошибок
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка",
                             "Произошла ошибка при проверке точки: " + e.getMessage()));
@@ -52,7 +60,6 @@ public class PointBean implements Serializable {
         }
     }
 
-    // Метод для обработки клика по графику
     public void handleGraphClick() {
         try {
             if (clickX == null || clickY == null || clickR == null) {
@@ -62,14 +69,12 @@ public class PointBean implements Serializable {
                 return;
             }
 
-            // Преобразуем координаты клика в системные координаты
             double graphX = (clickX - 150) / 100.0 * clickR;
             double graphY = (150 - clickY) / 100.0 * clickR;
 
             System.out.println("Graph click - pixel X:" + clickX + " Y:" + clickY +
                     " -> graph X:" + graphX + " Y:" + graphY);
 
-            // Сохраняем предыдущие значения для валидации
             Double prevX = this.x;
             Double prevY = this.y;
             Double prevR = this.r;
@@ -78,9 +83,7 @@ public class PointBean implements Serializable {
             this.y = graphY;
             this.r = clickR;
 
-            // Проверяем валидность преобразованных координат
             if (!validateInput()) {
-                // Восстанавливаем предыдущие значения при ошибке
                 this.x = prevX;
                 this.y = prevY;
                 this.r = prevR;
@@ -95,19 +98,16 @@ public class PointBean implements Serializable {
                             "Ошибка при обработке клика: " + e.getMessage()));
             System.err.println("Error handling graph click: " + e.getMessage());
         } finally {
-            // Сбрасываем координаты клика
             this.clickX = null;
             this.clickY = null;
             this.clickR = null;
         }
     }
 
-    // Метод валидации входных данных
     private boolean validateInput() {
         FacesContext context = FacesContext.getCurrentInstance();
         boolean isValid = true;
 
-        // Валидация X
         if (x == null) {
             context.addMessage("pointForm:x",
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода X",
@@ -120,7 +120,6 @@ public class PointBean implements Serializable {
             isValid = false;
         }
 
-        // Валидация Y
         if (y == null) {
             context.addMessage("pointForm:y",
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода Y",
@@ -133,7 +132,6 @@ public class PointBean implements Serializable {
             isValid = false;
         }
 
-        // Валидация R
         if (r == null) {
             context.addMessage("pointForm:r",
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода R",
@@ -149,7 +147,22 @@ public class PointBean implements Serializable {
         return isValid;
     }
 
-    // Поля для хранения координат клика
+    public void setY(String yValue) {
+        this.y = parseDoubleWithComma(yValue);
+    }
+
+    public void setR(String rValue) {
+        this.r = parseDoubleWithComma(rValue);
+    }
+
+    public void setY(Double y) {
+        this.y = y;
+    }
+
+    public void setR(Double r) {
+        this.r = r;
+    }
+
     private Double clickX;
     private Double clickY;
     private Double clickR;
@@ -169,13 +182,10 @@ public class PointBean implements Serializable {
         return results;
     }
 
-    // Геттеры и сеттеры
+    // Геттеры
     public Double getX() { return x; }
     public void setX(Double x) { this.x = x; }
 
     public Double getY() { return y; }
-    public void setY(Double y) { this.y = y; }
-
     public Double getR() { return r; }
-    public void setR(Double r) { this.r = r; }
 }

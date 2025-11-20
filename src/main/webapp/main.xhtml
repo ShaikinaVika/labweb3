@@ -37,19 +37,23 @@
                     <div class="form-group">
                         <h:outputLabel for="y" value="Координата Y:"/>
                         <h:inputText id="y" value="#{pointBean.y}" required="true"
-                                     validatorMessage="Y должен быть в диапазоне [-3, 3]">
+                                     converter="doubleConverter"
+                                     requiredMessage="Введите значение Y"
+                                     validatorMessage="Y должен быть числом в диапазоне [-5, 3]">
                             <f:validateDoubleRange minimum="-5" maximum="3"/>
                         </h:inputText>
-                        <h:message for="y" style="color: red"/>
+                        <h:message for="y" styleClass="error-message"/>
                     </div>
 
                     <div class="form-group">
                         <h:outputLabel for="r" value="Радиус R:"/>
                         <h:inputText id="r" value="#{pointBean.r}" required="true"
-                                     validatorMessage="R должен быть в диапазоне [1, 4]">
+                                     converter="doubleConverter"
+                                     requiredMessage="Введите значение R"
+                                     validatorMessage="R должен быть положительным числом в диапазоне [1, 4]">
                             <f:validateDoubleRange minimum="1" maximum="4"/>
                         </h:inputText>
-                        <h:message for="r" style="color: red"/>
+                        <h:message for="r" styleClass="error-message"/>
                     </div>
 
                     <div class="form-actions">
