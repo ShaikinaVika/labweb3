@@ -40,11 +40,9 @@ public class PointBean implements Serializable {
                 return;
             }
 
-            System.out.println("Checking point: x=" + x + ", y=" + y + ", r=" + r);
             boolean result = AreaChecker.checkPoint(x, y, r);
             PointResult pointResult = new PointResult(x, y, r, result);
             pointService.saveResult(pointResult);
-            System.out.println("Result: " + result + ", saved to DB");
             getResults();
 
             FacesContext.getCurrentInstance().addMessage(null,
@@ -56,7 +54,6 @@ public class PointBean implements Serializable {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка",
                             "Произошла ошибка при проверке точки: " + e.getMessage()));
-            System.err.println("Error checking point: " + e.getMessage());
         }
     }
 
@@ -71,9 +68,6 @@ public class PointBean implements Serializable {
 
             double graphX = (clickX - 150) / 100.0 * clickR;
             double graphY = (150 - clickY) / 100.0 * clickR;
-
-            System.out.println("Graph click - pixel X:" + clickX + " Y:" + clickY +
-                    " -> graph X:" + graphX + " Y:" + graphY);
 
             Double prevX = this.x;
             Double prevY = this.y;
@@ -96,7 +90,6 @@ public class PointBean implements Serializable {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка",
                             "Ошибка при обработке клика: " + e.getMessage()));
-            System.err.println("Error handling graph click: " + e.getMessage());
         } finally {
             this.clickX = null;
             this.clickY = null;
@@ -177,12 +170,9 @@ public class PointBean implements Serializable {
     public void setClickR(Double clickR) { this.clickR = clickR; }
 
     public List<PointResult> getResults() {
-        List<PointResult> results = pointService.getAllResults();
-        System.out.println("Retrieved " + results.size() + " results from DB");
-        return results;
+        return pointService.getAllResults();
     }
 
-    // Геттеры
     public Double getX() { return x; }
     public void setX(Double x) { this.x = x; }
 

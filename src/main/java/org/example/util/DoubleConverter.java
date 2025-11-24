@@ -1,5 +1,6 @@
 package org.example.util;
 
+import jakarta.faces.application.FacesMessage;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.convert.Converter;
@@ -15,11 +16,11 @@ public class DoubleConverter implements Converter<Double> {
             return null;
         }
         try {
-            // Заменяем запятую на точку для парсинга
             String normalizedValue = value.replace(',', '.');
             return Double.parseDouble(normalizedValue);
         } catch (NumberFormatException e) {
-            throw new ConverterException("Неверный числовой формат: " + value + ". Используйте точку или запятую.");
+            throw new ConverterException(new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                    "Ошибка формата, используйте только числа", "Вы должны использовать число"));
         }
     }
 
@@ -28,7 +29,6 @@ public class DoubleConverter implements Converter<Double> {
         if (value == null) {
             return "";
         }
-        // Возвращаем с точкой (стандартный формат)
         return String.valueOf(value);
     }
 }

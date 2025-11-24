@@ -31,7 +31,6 @@ public class PointResult implements Serializable {
     @Column(name = "timestamp", nullable = false)
     private LocalDateTime timestamp;
 
-    // Добавьте это поле для отображения
     @Transient
     private String formattedTimestamp;
 
@@ -51,7 +50,6 @@ public class PointResult implements Serializable {
         return timestamp.format(formatter);
     }
 
-    // Геттеры и сеттеры
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
