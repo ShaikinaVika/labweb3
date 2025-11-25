@@ -103,36 +103,36 @@ public class PointBean implements Serializable {
 
         if (x == null) {
             context.addMessage("pointForm:x",
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода X",
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода X, Координата X обязательна для ввода",
                             "Координата X обязательна для ввода"));
             isValid = false;
         } else if (x < -4 || x > 4) {
             context.addMessage("pointForm:x",
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода X",
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода X, Координата X должна быть в диапазоне [-4, 4]",
                             "Координата X должна быть в диапазоне [-4, 4]"));
             isValid = false;
         }
 
         if (y == null) {
             context.addMessage("pointForm:y",
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода Y",
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода Y, Координата Y обязательна для ввода",
                             "Координата Y обязательна для ввода"));
             isValid = false;
         } else if (y < -5 || y > 3) {
             context.addMessage("pointForm:y",
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода Y",
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода Y, Координата Y должна быть в диапазоне [-5, 3]",
                             "Координата Y должна быть в диапазоне [-5, 3]"));
             isValid = false;
         }
 
         if (r == null) {
             context.addMessage("pointForm:r",
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода R",
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода R, Радиус R обязателен для ввода",
                             "Радиус R обязателен для ввода"));
             isValid = false;
         } else if (r < 1 || r > 4) {
             context.addMessage("pointForm:r",
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода R",
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Ошибка ввода R, Радиус R должен быть в диапазоне [1, 4]",
                             "Радиус R должен быть в диапазоне [1, 4]"));
             isValid = false;
         }

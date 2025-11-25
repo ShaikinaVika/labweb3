@@ -37,6 +37,9 @@ function drawPoint(x, y, r, result, isR) {
 }
 
 function redrawAllPoints() {
+    if (1 > currentR && currentR > 4) {
+        return;
+    }
     const pointsContainer = document.getElementById("pointsContainer");
     if (!pointsContainer) {
         console.error("pointsContainer not found");
@@ -73,7 +76,7 @@ function redrawAllPoints() {
 
         console.log(`Point ${i}: x=${x}, y=${y}, r=${r}, result=${result}`);
 
-        if (!isNaN(x) && !isNaN(y) && !isNaN(r)) {
+        if (!isNaN(x) && !isNaN(y) && !isNaN(r) && 1 <= currentR && currentR <= 4) {
             drawPoint(x, y, r, result, isR);
         }
     }
@@ -138,10 +141,11 @@ function setupRadiusChangeHandler() {
     }
 
     rInput.addEventListener('change', function() {
+    currentR = parseFloat(this.value);
         if (1 <= parseFloat(this.value) && parseFloat(this.value) <= 4) {
-            currentR = parseFloat(this.value);
-            console.log("R changed to:", currentR);
             redrawAllPoints();
+        } else {
+
         }
     });
 }
